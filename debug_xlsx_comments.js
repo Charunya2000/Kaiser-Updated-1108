@@ -1,0 +1,17 @@
+import XLSX from "xlsx";
+import { parseUploadedFile } from "./src/intake/fileParser.js";
+const makeFile = (name, buffer) => ({ name, arrayBuffer: async () => buffer });
+const workbook = XLSX.utils.book_new();
+const rows = [["Question", "Response", "Comments"], ["What compliance controls do you use?", "We test quarterly.", "Review note."]];
+const sheet = XLSX.utils.aoa_to_sheet(rows);
+sheet["A2"].c = [{ a: "QA", t: "Question-level comment." }];
+sheet["B2"].c = [{ a: "QA", t: "Response-level comment." }];
+XLSX.utils.book_append_sheet(workbook, sheet, "QA Sheet");
+const buffer = XLSX.write(workbook, { type: "array", bookType: "xlsx" });
+const file = makeFile("questionnaire.xlsx", buffer.buffer ?? buffer);
+const result = await parseUploadedFile(file);
+console.log(result.text);
+const parsed = XLSX.read(new Uint8Array(buffer), { type: "array" });
+console.log(Object.keys(parsed.Sheets["QA Sheet"]));
+console.log(parsed.Sheets["QA Sheet"]["A2"]);
+console.log(parsed.Sheets["QA Sheet"]["B2"]);
